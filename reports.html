@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block title %}Reports | VANTHEX{% endblock %}
+
+{% block content %}
+
+<style>
+    .reports-container {
+        max-width: 1150px;
+        margin: 0 auto;
+    }
+
+    .reports-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+        gap: 15px;
+    }
+
+    .reports-header h1 {
+        font-size: 30px;
+        margin: 5px 0;
+    }
+
+    .reports-header p {
+        opacity: 0.7;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 18px;
+        margin-bottom: 30px;
+    }
+
+    .summary-card {
+        padding: 22px;
+        border: 1px solid rgba(128,128,128,0.25);
+        border-radius: 12px;
+        background: rgba(128,128,128,0.04);
+    }
+
+    .summary-card p {
+        font-size: 13px;
+        opacity: 0.7;
+        margin: 0;
+    }
+
+    .summary-card h2 {
+        font-size: 28px;
+        margin: 10px 0 0;
+    }
+
+    .report-list {
+        display: grid;
+        gap: 18px;
+    }
+
+    .report-item {
+        padding: 24px;
+        border: 1px solid rgba(128,128,128,0.25);
+        border-radius: 12px;
+        background: rgba(128,128,128,0.04);
+    }
+
+    .report-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 18px;
+    }
+
+    .report-item h3 {
+        margin: 0 0 7px;
+        font-size: 19px;
+    }
+
+    .report-item p {
+        margin: 4px 0;
+        font-size: 13px;
+        opacity: 0.7;
+    }
+
+    .report-id {
+        font-size: 12px;
+        opacity: 0.6;
+    }
+
+    .report-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 25px;
+        margin-bottom: 20px;
+    }
+
+    .meta-label {
+        font-size: 11px;
+        opacity: 0.6;
+        margin-bottom: 5px;
+    }
+
+    .meta-value {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .report-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .report-btn {
+        display: inline-block;
+        padding: 10px 15px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid #65734b;
+        color: inherit;
+        transition: 0.2s;
+    }
+
+    .report-btn:hover {
+        opacity: 0.8;
+    }
+
+    .report-btn.primary {
+        background: #65734b;
+        color: white;
+    }
+
+    .empty-state {
+        padding: 50px 20px;
+        text-align: center;
+        border: 1px dashed rgba(128,128,128,0.4);
+        border-radius: 12px;
+    }
+
+    .empty-state h3 {
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        opacity: 0.7;
+        font-size: 13px;
+    }
+</style>
+
+<section class="dashboard reports-container">
+
+    <!-- HEADER -->
+
+    <div class="reports-header">
+        <div>
+            <div class="eyebrow">SECURITY INTELLIGENCE</div>
+            <h1>Assessment Reports</h1>
+            <p>Generate, review and download security assessment reports.</p>
+        </div>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <p>Total Assessments</p>
+            <h2>{{ assessments|length }}</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Total Vulnerabilities</p>
+            <h2>{{ assessments|sum(attribute='vulnerability_count') }}</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Total Evidence Files</p>
+            <h2>{{ assessments|sum(attribute='evidence_count') }}</h2>
+        </div>
+
+    </div>
+
+    <!-- REPORT LIST -->
+
+    <div class="report-list">
+
+        {% if assessments %}
+
+            {% for item in assessments %}
+
+            <div class="report-item">
+
+                <div class="report-item-header">
+                    <div>
+                        <h3>{{ item.app_name }}</h3>
+
+                        <p>
+                            {{ item.app_url or 'No application URL provided' }}
+                        </p>
+
+                        <span class="report-id">
+                            Assessment ID: #{{ item.id }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="report-meta">
+
+                    <div>
+                        <div class="meta-label">Vulnerabilities</div>
+                        <div class="meta-value">
+                            {{ item.vulnerability_count }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="meta-label">Evidence Files</div>
+                        <div class="meta-value">
+                            {{ item.evidence_count }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="meta-label">Created On</div>
+                        <div class="meta-value">
+                            {{ item.created_at or 'Not available' }}
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ACTION BUTTONS -->
+
+                <div class="report-actions">
+
+                    <a href="{{ url_for('view_report', assessment_id=item.id) }}"
+                       class="report-btn primary">
+                        View Report
+                    </a>
+
+                    <a href="{{ url_for('download_pdf_report', assessment_id=item.id) }}"
+                       class="report-btn">
+                        Download PDF
+                    </a>
+
+                    <a href="{{ url_for('download_report', assessment_id=item.id) }}"
+                       class="report-btn">
+                        Download TXT
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No Reports Available</h3>
+                <p>Create your first security assessment to generate a report.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

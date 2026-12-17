@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Assessments | VANTHEX{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+
+    <div class="welcome-section">
+        <div>
+            <div class="eyebrow">SECURITY WORKSPACE</div>
+            <h1>Assessments</h1>
+            <p>Manage and monitor your authorised security assessments.</p>
+        </div>
+
+        <a href="/assessments/new" class="primary-button">
+            + New Assessment
+        </a>
+    </div>
+
+    <div class="panel assessment-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>Your Assessments</h2>
+                <p>Applications registered for security testing.</p>
+            </div>
+
+            <span class="count-badge">
+                {{ assessments|length }} TOTAL
+            </span>
+        </div>
+
+        {% if assessments %}
+
+        <div class="assessment-list">
+
+            {% for item in assessments %}
+
+            <div class="assessment-item">
+
+                <div class="assessment-info">
+
+                    <div class="assessment-icon">◈</div>
+
+                    <div>
+                        <h3>{{ item.app_name }}</h3>
+                        <p>{{ item.app_url }}</p>
+
+                        {% if item.description %}
+                            <p>{{ item.description }}</p>
+                        {% endif %}
+
+                        {% if item.created_at %}
+                            <p class="assessment-date">
+                                Created: {{ item.created_at }}
+                            </p>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                <span class="status-badge">REGISTERED</span>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <div class="empty-icon">◈</div>
+
+            <h3>No Assessments Yet</h3>
+
+            <p>
+                You haven't registered any applications for security testing.
+                Create your first assessment to get started.
+            </p>
+
+            <a href="/assessments/new" class="primary-button">
+                Create your first assessment
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,527 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Assessment Report | VANTHEX{% endblock %}
+
+{% block content %}
+
+<style>
+    .report-container {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 28px;
+    }
+
+    .report-header h1 {
+        margin: 5px 0;
+        font-size: 30px;
+    }
+
+    .report-subtitle {
+        opacity: 0.7;
+        margin-top: 5px;
+    }
+
+    .report-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .report-btn {
+        padding: 10px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 13px;
+        font-weight: 600;
+        border: 1px solid #65734b;
+        color: inherit;
+    }
+
+    .report-btn.primary {
+        background: #65734b;
+        color: white;
+    }
+
+    .report-card {
+        padding: 22px;
+        border: 1px solid rgba(128,128,128,0.25);
+        border-radius: 12px;
+        margin-bottom: 22px;
+        background: rgba(128,128,128,0.04);
+    }
+
+    .report-card h2 {
+        font-size: 19px;
+        margin: 0 0 18px;
+    }
+
+    .report-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+    }
+
+    .detail-label {
+        font-size: 12px;
+        opacity: 0.65;
+        margin-bottom: 6px;
+    }
+
+    .detail-value {
+        font-size: 14px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .report-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .stat-box {
+        padding: 20px;
+        border-radius: 10px;
+        border: 1px solid rgba(128,128,128,0.25);
+        background: rgba(128,128,128,0.04);
+    }
+
+    .stat-box h3 {
+        font-size: 27px;
+        margin: 8px 0 0;
+    }
+
+    .stat-box p {
+        font-size: 12px;
+        opacity: 0.7;
+        margin: 0;
+    }
+
+    .severity-row {
+        margin-bottom: 18px;
+    }
+
+    .severity-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 7px;
+        font-size: 13px;
+    }
+
+    .severity-progress {
+        width: 100%;
+        height: 12px;
+        display: block;
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        appearance: none;
+        -webkit-appearance: none;
+    }
+
+    .severity-progress::-webkit-progress-bar {
+        background: rgba(128,128,128,0.2);
+        border-radius: 20px;
+    }
+
+    .severity-progress::-webkit-progress-value {
+        border-radius: 20px;
+    }
+
+    .severity-progress::-moz-progress-bar {
+        border-radius: 20px;
+    }
+
+    .critical-progress::-webkit-progress-value,
+    .critical-progress::-moz-progress-bar {
+        background: #a83232;
+    }
+
+    .high-progress::-webkit-progress-value,
+    .high-progress::-moz-progress-bar {
+        background: #c46a38;
+    }
+
+    .medium-progress::-webkit-progress-value,
+    .medium-progress::-moz-progress-bar {
+        background: #c5a343;
+    }
+
+    .low-progress::-webkit-progress-value,
+    .low-progress::-moz-progress-bar {
+        background: #54845e;
+    }
+
+    .report-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .report-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .report-table th,
+    .report-table td {
+        padding: 13px;
+        text-align: left;
+        border-bottom: 1px solid rgba(128,128,128,0.2);
+    }
+
+    .report-table th {
+        font-size: 11px;
+        text-transform: uppercase;
+        opacity: 0.7;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .critical { background: #6b2525; color: white; }
+    .high { background: #8b482b; color: white; }
+    .medium { background: #8a702b; color: white; }
+    .low { background: #35654b; color: white; }
+    .open { background: #8b482b; color: white; }
+    .resolved { background: #35654b; color: white; }
+
+    .empty-message {
+        padding: 20px;
+        text-align: center;
+        opacity: 0.65;
+    }
+
+    .report-footer {
+        text-align: center;
+        padding: 20px;
+        opacity: 0.6;
+        font-size: 12px;
+    }
+
+    @media(max-width:600px) {
+        .report-header h1 {
+            font-size: 24px;
+        }
+
+        .report-card {
+            padding: 16px;
+        }
+    }
+</style>
+
+<section class="dashboard report-container">
+
+    <!-- HEADER -->
+
+    <div class="report-header">
+        <div>
+            <div class="eyebrow">SECURITY INTELLIGENCE</div>
+            <h1>Assessment Report</h1>
+            <p class="report-subtitle">
+                Detailed security assessment overview and findings.
+            </p>
+        </div>
+
+        <div class="report-actions">
+
+            <a href="{{ url_for('reports') }}" class="report-btn">
+                ← Back to Reports
+            </a>
+
+            <a href="{{ url_for('download_report', assessment_id=assessment.id) }}"
+               class="report-btn">
+                Download TXT
+            </a>
+
+            <a href="{{ url_for('download_pdf_report', assessment_id=assessment.id) }}"
+               class="report-btn primary">
+                Download PDF
+            </a>
+
+        </div>
+    </div>
+
+    <!-- ASSESSMENT INFORMATION -->
+
+    <div class="report-card">
+        <h2>Assessment Information</h2>
+
+        <div class="report-details">
+
+            <div>
+                <div class="detail-label">Application Name</div>
+                <div class="detail-value">{{ assessment.app_name }}</div>
+            </div>
+
+            <div>
+                <div class="detail-label">Application URL</div>
+                <div class="detail-value">
+                    {{ assessment.app_url or 'Not provided' }}
+                </div>
+            </div>
+
+            <div>
+                <div class="detail-label">Assessment ID</div>
+                <div class="detail-value">#{{ assessment.id }}</div>
+            </div>
+
+            <div>
+                <div class="detail-label">Created At</div>
+                <div class="detail-value">
+                    {{ assessment.created_at or 'Not available' }}
+                </div>
+            </div>
+
+        </div>
+
+        <br>
+
+        <div class="detail-label">Description</div>
+        <div class="detail-value">
+            {{ assessment.description or 'No description provided.' }}
+        </div>
+    </div>
+
+    <!-- SUMMARY -->
+
+    <div class="report-stats">
+
+        <div class="stat-box">
+            <p>Total Vulnerabilities</p>
+            <h3>{{ vulnerabilities|length }}</h3>
+        </div>
+
+        <div class="stat-box">
+            <p>Open Issues</p>
+            <h3>{{ open_count }}</h3>
+        </div>
+
+        <div class="stat-box">
+            <p>Resolved Issues</p>
+            <h3>{{ resolved_count }}</h3>
+        </div>
+
+        <div class="stat-box">
+            <p>Evidence Files</p>
+            <h3>{{ evidence_records|length }}</h3>
+        </div>
+
+    </div>
+
+    <!-- SEVERITY BREAKDOWN -->
+
+    <div class="report-card">
+
+        <h2>Vulnerability Severity Breakdown</h2>
+
+        <div class="report-stats">
+
+            <div class="stat-box">
+                <p>Critical</p>
+                <h3>{{ severity_counts['Critical'] }}</h3>
+            </div>
+
+            <div class="stat-box">
+                <p>High</p>
+                <h3>{{ severity_counts['High'] }}</h3>
+            </div>
+
+            <div class="stat-box">
+                <p>Medium</p>
+                <h3>{{ severity_counts['Medium'] }}</h3>
+            </div>
+
+            <div class="stat-box">
+                <p>Low</p>
+                <h3>{{ severity_counts['Low'] }}</h3>
+            </div>
+
+        </div>
+
+        {% set total = vulnerabilities|length %}
+
+        {% if total > 0 %}
+
+            {% for severity in ['Critical', 'High', 'Medium', 'Low'] %}
+
+                {% set count = severity_counts[severity] %}
+                {% set percentage = (count / total * 100)|round(1) %}
+
+                <div class="severity-row">
+
+                    <div class="severity-label">
+                        <strong>{{ severity }}</strong>
+                        <span>{{ count }} ({{ percentage }}%)</span>
+                    </div>
+
+                    <progress
+                        class="severity-progress {{ severity|lower }}-progress"
+                        value="{{ percentage }}"
+                        max="100">
+                    </progress>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="empty-message">
+                No vulnerabilities available for chart analysis.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+    <!-- VULNERABILITY FINDINGS -->
+
+    <div class="report-card">
+
+        <h2>Vulnerability Findings</h2>
+
+        {% if vulnerabilities %}
+
+        <div class="report-table-wrapper">
+
+            <table class="report-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Severity</th>
+                        <th>Status</th>
+                        <th>Description</th>
+                        <th>Created</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in vulnerabilities %}
+
+                    <tr>
+                        <td>#{{ item.id }}</td>
+                        <td>{{ item.title }}</td>
+
+                        <td>
+                            <span class="badge {{ (item.severity or 'low')|lower }}">
+                                {{ item.severity }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="badge {{ (item.status or 'open')|lower }}">
+                                {{ item.status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ item.description or 'No description' }}
+                        </td>
+
+                        <td>
+                            {{ item.created_at or 'N/A' }}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-message">
+            No vulnerabilities have been recorded for this assessment.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- EVIDENCE RECORDS -->
+
+    <div class="report-card">
+
+        <h2>Evidence Records</h2>
+
+        {% if evidence_records %}
+
+        <div class="report-table-wrapper">
+
+            <table class="report-table">
+
+                <thead>
+                    <tr>
+                        <th>File Name</th>
+                        <th>Description</th>
+                        <th>Uploaded At</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for evidence in evidence_records %}
+
+                    <tr>
+                        <td>{{ evidence.original_name }}</td>
+
+                        <td>
+                            {{ evidence.description or 'No description' }}
+                        </td>
+
+                        <td>
+                            {{ evidence.created_at or 'N/A' }}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-message">
+            No evidence files have been uploaded for this assessment.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- FOOTER -->
+
+    <div class="report-footer">
+        VANTHEX Security Intelligence |
+        Report generated on {{ generated_at }}
+    </div>
+
+</section>
+
+{% endblock %}
+```

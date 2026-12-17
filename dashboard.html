@@ -1,0 +1,882 @@
+{% extends "base.html" %}
+
+{% block title %}Overview | VANTHEX{% endblock %}
+
+{% block content %}
+
+<style>
+.dashboard {
+    padding: 10px 0 30px;
+}
+
+.welcome-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 35px;
+}
+
+.eyebrow {
+    color: #929b7d;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.welcome-section h1 {
+    font-size: clamp(30px, 4vw, 43px);
+    line-height: 1.15;
+    margin: 0;
+    color: #e8ebdf;
+    font-weight: 700;
+}
+
+.welcome-section h1 span {
+    color: #a6b77c;
+}
+
+.welcome-section p {
+    color: #a2a895;
+    margin-top: 14px;
+    font-size: 14px;
+}
+
+.welcome-badge {
+    background: rgba(137, 157, 99, 0.12);
+    border: 1px solid rgba(166, 183, 124, 0.25);
+    padding: 12px 17px;
+    border-radius: 30px;
+    color: #c0d09a;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.status-dot {
+    display: inline-block;
+    height: 7px;
+    width: 7px;
+    border-radius: 50%;
+    background: #a6c477;
+    margin-right: 8px;
+    box-shadow: 0 0 10px #a6c477;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.section-heading h2 {
+    color: #e5e9dc;
+    font-size: 19px;
+    margin: 0 0 5px;
+}
+
+.section-heading p {
+    color: #89917e;
+    font-size: 12px;
+    margin: 0;
+}
+
+.date-label {
+    color: #a7b486;
+    font-size: 10px;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: linear-gradient(145deg, #303a27, #242c20);
+    border: 1px solid rgba(166, 183, 124, 0.15);
+    border-radius: 14px;
+    padding: 22px;
+    transition: 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(166, 183, 124, 0.5);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #a6ae98;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.stat-icon {
+    font-size: 22px;
+    color: #b2c48b;
+}
+
+.stat-icon.danger {
+    color: #e18b76;
+}
+
+.stat-card h3 {
+    color: #edf0e6;
+    font-size: 34px;
+    margin: 20px 0 5px;
+    font-weight: 700;
+}
+
+.stat-card p {
+    color: #89917e;
+    font-size: 11px;
+    margin: 0;
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.panel {
+    background: #293224;
+    border: 1px solid rgba(166, 183, 124, 0.13);
+    border-radius: 15px;
+    padding: 23px;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.panel-header h3 {
+    color: #e5e9dc;
+    font-size: 16px;
+    margin: 0 0 5px;
+}
+
+.panel-header p {
+    color: #89917e;
+    font-size: 11px;
+    margin: 0;
+}
+
+.panel-icon {
+    color: #a6b77c;
+    font-size: 22px;
+}
+
+.assessment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.assessment-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.045);
+    padding: 15px;
+    border-radius: 10px;
+    transition: 0.2s;
+}
+
+.assessment-item:hover {
+    background: rgba(166,183,124,0.07);
+    border-color: rgba(166,183,124,0.2);
+}
+
+.assessment-info {
+    min-width: 0;
+}
+
+.assessment-info h4 {
+    color: #e4e9d9;
+    font-size: 13px;
+    margin: 0 0 6px;
+    overflow-wrap: anywhere;
+}
+
+.assessment-info p {
+    color: #89917e;
+    font-size: 10px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.finding-count {
+    background: rgba(166,183,124,0.13);
+    color: #c2d39c;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 35px 15px;
+}
+
+.empty-icon {
+    font-size: 35px;
+    color: #a6b77c;
+    margin-bottom: 12px;
+}
+
+.empty-state h4 {
+    color: #dce3d0;
+    margin: 0 0 8px;
+    font-size: 14px;
+}
+
+.empty-state p {
+    color: #89917e;
+    font-size: 11px;
+    margin-bottom: 18px;
+}
+
+.empty-state a {
+    display: inline-block;
+    background: #899b62;
+    color: #182014;
+    padding: 10px 17px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.risk-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.risk-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #c5cbb9;
+    font-size: 12px;
+}
+
+.risk-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.risk-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.critical { background: #dc776b; }
+.high { background: #d69b63; }
+.medium { background: #d3c16e; }
+.low { background: #8da77c; }
+
+.risk-item strong {
+    color: #e8ecdf;
+}
+
+.risk-bar {
+    height: 5px;
+    background: #3b4632;
+    border-radius: 10px;
+    margin-top: 9px;
+    overflow: hidden;
+}
+
+.risk-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 1s ease;
+}
+
+.risk-note {
+    color: #89917e;
+    font-size: 10px;
+    margin-top: 23px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+}
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.action-card {
+    background: #303a27;
+    border: 1px solid rgba(166,183,124,0.15);
+    padding: 19px;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.action-card:hover {
+    transform: translateY(-4px);
+    background: #39452e;
+    border-color: #899b62;
+}
+
+.action-icon {
+    font-size: 22px;
+    color: #b2c48b;
+    margin-bottom: 12px;
+}
+
+.action-card h4 {
+    color: #e5e9dc;
+    font-size: 13px;
+    margin: 0 0 6px;
+}
+
+.action-card p {
+    color: #89917e;
+    font-size: 10px;
+    margin: 0;
+}
+
+.bottom-banner {
+    background: linear-gradient(110deg, #414d30, #293522);
+    border: 1px solid rgba(166,183,124,0.2);
+    border-radius: 15px;
+    padding: 27px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    overflow: hidden;
+}
+
+.bottom-banner h3 {
+    color: #edf0e6;
+    font-size: 20px;
+    margin: 0 0 8px;
+}
+
+.bottom-banner p {
+    color: #bdc6a9;
+    font-size: 12px;
+    margin: 0;
+}
+
+.banner-symbol {
+    color: rgba(208,222,176,0.15);
+    font-size: 75px;
+    font-weight: 800;
+}
+
+.dashboard footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #78816d;
+    font-size: 9px;
+    letter-spacing: 1px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+}
+
+@media(max-width: 950px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .welcome-section {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-card h3 {
+        font-size: 27px;
+    }
+
+    .quick-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .bottom-banner {
+        padding: 20px;
+    }
+
+    .banner-symbol {
+        font-size: 45px;
+    }
+
+    .dashboard footer {
+        flex-direction: column;
+    }
+}
+</style>
+
+
+<section class="dashboard">
+
+    <!-- WELCOME SECTION -->
+    <div class="welcome-section">
+
+        <div>
+            <div class="eyebrow">
+                SECURITY INTELLIGENCE / OVERVIEW
+            </div>
+
+            <h1>
+                Your security.<br>
+                <span>Under control.</span>
+            </h1>
+
+            <p>
+                Monitor assessments, review security findings
+                and strengthen your application's defence.
+            </p>
+        </div>
+
+        <div class="welcome-badge">
+            <span class="status-dot"></span>
+            WORKSPACE READY
+        </div>
+
+    </div>
+
+
+    <!-- OVERVIEW HEADING -->
+    <div class="section-heading">
+
+        <div>
+            <h2>Security Overview</h2>
+            <p>Your assessment workspace at a glance.</p>
+        </div>
+
+        <span class="date-label">LIVE WORKSPACE</span>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>ASSESSMENTS</span>
+                <span class="stat-icon">◈</span>
+            </div>
+
+            <h3 class="counter" data-target="{{ total_assessments }}">0</h3>
+
+            <p>Registered applications</p>
+        </div>
+
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>VULNERABILITIES</span>
+                <span class="stat-icon">⌕</span>
+            </div>
+
+            <h3 class="counter" data-target="{{ total_vulnerabilities }}">0</h3>
+
+            <p>Total recorded findings</p>
+        </div>
+
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>CRITICAL FINDINGS</span>
+                <span class="stat-icon danger">!</span>
+            </div>
+
+            <h3 class="counter" data-target="{{ critical_count }}">0</h3>
+
+            <p>Critical severity findings</p>
+        </div>
+
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>REPORTS AVAILABLE</span>
+                <span class="stat-icon">▤</span>
+            </div>
+
+            <h3 class="counter" data-target="{{ total_assessments }}">0</h3>
+
+            <p>Assessment reports available</p>
+        </div>
+
+    </div>
+
+
+    <!-- MAIN CONTENT -->
+    <div class="content-grid">
+
+
+        <!-- RECENT ASSESSMENTS -->
+        <div class="panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h3>Assessment Activity</h3>
+                    <p>Your recently registered applications.</p>
+                </div>
+
+                <span class="panel-icon">↗</span>
+
+            </div>
+
+
+            {% if recent_assessments %}
+
+            <div class="assessment-list">
+
+                {% for item in recent_assessments %}
+
+                <div class="assessment-item">
+
+                    <div class="assessment-info">
+
+                        <h4>{{ item.app_name }}</h4>
+
+                        <p>
+                            {{ item.app_url }}
+                            <br>
+                            Registered:
+                            {{ item.created_at or "Date not recorded" }}
+                        </p>
+
+                    </div>
+
+                    <span class="finding-count">
+                        {{ item.vulnerability_count }}
+                        Findings
+                    </span>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-state">
+
+                <div class="empty-icon">◈</div>
+
+                <h4>No assessments yet</h4>
+
+                <p>
+                    Your assessment activity will appear here
+                    once you register your first application.
+                </p>
+
+                <a href="{{ url_for('new_assessment') }}">
+                    Create Assessment
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- RISK DISTRIBUTION -->
+        <div class="panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h3>Risk Distribution</h3>
+                    <p>Recorded vulnerability severity.</p>
+                </div>
+
+            </div>
+
+
+            {% set total = total_vulnerabilities if total_vulnerabilities > 0 else 1 %}
+
+            <div class="risk-list">
+
+
+                <!-- CRITICAL -->
+                <div>
+
+                    <div class="risk-item">
+
+                        <span class="risk-label">
+                            <span class="risk-dot critical"></span>
+                            Critical
+                        </span>
+
+                        <strong>{{ critical_count }}</strong>
+
+                    </div>
+
+                    <div class="risk-bar">
+                        <div class="risk-fill critical"
+                             style="width: {{ (critical_count / total * 100)|round(1) }}%; background:#dc776b;">
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- HIGH -->
+                <div>
+
+                    <div class="risk-item">
+
+                        <span class="risk-label">
+                            <span class="risk-dot high"></span>
+                            High
+                        </span>
+
+                        <strong>{{ high_count }}</strong>
+
+                    </div>
+
+                    <div class="risk-bar">
+                        <div class="risk-fill high"
+                             style="width: {{ (high_count / total * 100)|round(1) }}%; background:#d69b63;">
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- MEDIUM -->
+                <div>
+
+                    <div class="risk-item">
+
+                        <span class="risk-label">
+                            <span class="risk-dot medium"></span>
+                            Medium
+                        </span>
+
+                        <strong>{{ medium_count }}</strong>
+
+                    </div>
+
+                    <div class="risk-bar">
+                        <div class="risk-fill medium"
+                             style="width: {{ (medium_count / total * 100)|round(1) }}%; background:#d3c16e;">
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- LOW -->
+                <div>
+
+                    <div class="risk-item">
+
+                        <span class="risk-label">
+                            <span class="risk-dot low"></span>
+                            Low
+                        </span>
+
+                        <strong>{{ low_count }}</strong>
+
+                    </div>
+
+                    <div class="risk-bar">
+                        <div class="risk-fill low"
+                             style="width: {{ (low_count / total * 100)|round(1) }}%; background:#8da77c;">
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="risk-note">
+                Severity distribution is calculated using
+                your recorded vulnerability data.
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- QUICK ACTIONS -->
+    <div class="section-heading">
+
+        <div>
+            <h2>Quick Actions</h2>
+            <p>Access your workspace tools.</p>
+        </div>
+
+    </div>
+
+
+    <div class="quick-actions">
+
+        <a href="{{ url_for('new_assessment') }}"
+           class="action-card">
+
+            <div class="action-icon">＋</div>
+
+            <h4>New Assessment</h4>
+
+            <p>Register an application for assessment.</p>
+
+        </a>
+
+
+        <a href="{{ url_for('new_vulnerability') }}"
+           class="action-card">
+
+            <div class="action-icon">⌕</div>
+
+            <h4>Record Finding</h4>
+
+            <p>Document a security vulnerability.</p>
+
+        </a>
+
+
+        <a href="{{ url_for('reports') }}"
+           class="action-card">
+
+            <div class="action-icon">▤</div>
+
+            <h4>View Reports</h4>
+
+            <p>Review and download assessment reports.</p>
+
+        </a>
+
+    </div>
+
+
+    <!-- BOTTOM BANNER -->
+    <div class="bottom-banner">
+
+        <div>
+
+            <span class="eyebrow">
+                VANTHEX INTELLIGENCE
+            </span>
+
+            <h3>Every vulnerability tells a story.</h3>
+
+            <p>
+                Discover weaknesses. Understand risks.
+                Build stronger applications.
+            </p>
+
+        </div>
+
+        <div class="banner-symbol">
+            V.
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <span>VANTHEX SECURITY INTELLIGENCE</span>
+
+        <span>WEB SECURITY ASSESSMENT LAB · P01</span>
+
+    </footer>
+
+</section>
+
+
+<!-- ANIMATED COUNTERS -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const counters = document.querySelectorAll(".counter");
+
+    counters.forEach(counter => {
+
+        const target = Number(counter.dataset.target) || 0;
+
+        let current = 0;
+
+        const duration = 900;
+
+        const steps = 30;
+
+        const increment = target / steps;
+
+        const interval = duration / steps;
+
+        const timer = setInterval(function () {
+
+            current += increment;
+
+            if (current >= target) {
+
+                counter.textContent = target;
+
+                clearInterval(timer);
+
+            } else {
+
+                counter.textContent = Math.floor(current);
+
+            }
+
+        }, interval);
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Vulnerabilities | VANTHEX{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+
+    <div class="welcome-section">
+        <div>
+            <div class="eyebrow">SECURITY INTELLIGENCE</div>
+            <h1>Vulnerabilities</h1>
+            <p>Identify, review and monitor security findings.</p>
+        </div>
+
+        <a href="/vulnerabilities/new" class="primary-button">
+            + Add Vulnerability
+        </a>
+    </div>
+
+    <div class="panel assessment-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>Recorded Vulnerabilities</h2>
+                <p>Security findings from your registered assessments.</p>
+            </div>
+
+            <span class="count-badge">
+                {{ vulnerabilities|length }} TOTAL
+            </span>
+        </div>
+
+        {% if vulnerabilities %}
+
+        <div class="assessment-list">
+
+            {% for item in vulnerabilities %}
+
+            <div class="assessment-item">
+                <div class="assessment-info">
+                    <div class="assessment-icon">◈</div>
+
+                    <div>
+                        <h3>{{ item.title }}</h3>
+                        <p>Application: {{ item.app_name or 'Unknown' }}</p>
+                        <p>{{ item.description or 'No description provided.' }}</p>
+                        <p>Severity: {{ item.severity }}</p>
+                        <p>Status: {{ item.status }}</p>
+                    </div>
+                </div>
+
+                {% if item.status == 'Open' %}
+                <form method="POST"
+                      action="{{ url_for('resolve_vulnerability', vulnerability_id=item.id) }}">
+                    <button type="submit" class="primary-button">
+                        Mark Resolved
+                    </button>
+                </form>
+                {% else %}
+                <span class="status-badge">RESOLVED</span>
+                {% endif %}
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <div class="empty-icon">◈</div>
+            <h3>No Vulnerabilities Yet</h3>
+
+            <p>
+                No security findings have been recorded.
+                Add a verified finding to start tracking vulnerabilities.
+            </p>
+
+            <a href="/vulnerabilities/new" class="primary-button">
+                Add Your First Vulnerability
+            </a>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}New Assessment | VANTHEX{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+
+    <div class="welcome-section">
+        <div>
+            <div class="eyebrow">SECURITY WORKSPACE / ASSESSMENTS</div>
+            <h1>New Assessment</h1>
+            <p>Register an application for a controlled security assessment.</p>
+        </div>
+    </div>
+
+    <div class="panel assessment-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>Application Details</h2>
+                <p>Provide the details of the application you are authorised to test.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="/assessments/new" class="assessment-form">
+
+            <label for="app_name">Application Name</label>
+            <input
+                type="text"
+                id="app_name"
+                name="app_name"
+                placeholder="e.g. My Web Application"
+                required
+            >
+
+            <label for="app_url">Application URL</label>
+            <input
+                type="url"
+                id="app_url"
+                name="app_url"
+                placeholder="https://example.com"
+                required
+            >
+
+            <label for="description">Assessment Description</label>
+            <textarea
+                id="description"
+                name="description"
+                rows="4"
+                placeholder="Describe the application and assessment scope..."
+            ></textarea>
+
+            <label class="authorization-check">
+                <input
+                    type="checkbox"
+                    name="authorization"
+                    value="yes"
+                    required
+                >
+                I confirm that I own this application or have permission to assess it.
+            </label>
+
+            <div class="form-actions">
+                <a href="/assessments" class="secondary-button">Cancel</a>
+                <button type="submit" class="primary-button">
+                    Create Assessment
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</section>
+
+{% endblock %}

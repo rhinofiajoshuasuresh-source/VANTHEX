@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Evidence Vault | VANTHEX{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+
+    <div class="welcome-section">
+        <div>
+            <div class="eyebrow">SECURITY WORKSPACE</div>
+            <h1>Evidence Vault</h1>
+            <p>Store and organise evidence from authorised security assessments.</p>
+        </div>
+    </div>
+
+    <!-- UPLOAD EVIDENCE -->
+
+    <div class="panel assessment-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>Upload Evidence</h2>
+                <p>Add screenshots, documents and assessment records.</p>
+            </div>
+        </div>
+
+        {% if assessments %}
+
+        <form method="POST"
+              action="{{ url_for('evidence') }}"
+              enctype="multipart/form-data"
+              class="assessment-form">
+
+            <div class="form-group">
+                <label for="assessment_id">Related Assessment</label>
+
+                <select name="assessment_id" id="assessment_id" required>
+                    <option value="">Select an assessment</option>
+
+                    {% for assessment in assessments %}
+                    <option value="{{ assessment.id }}">
+                        {{ assessment.app_name }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="evidence_file">Choose Evidence File</label>
+
+                <input
+                    type="file"
+                    name="evidence_file"
+                    id="evidence_file"
+                    accept=".png,.jpg,.jpeg,.pdf,.txt"
+                    required
+                >
+
+                <small>Accepted formats: PNG, JPG, JPEG, PDF, TXT. Maximum size: 5 MB.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Evidence Description</label>
+
+                <textarea
+                    name="description"
+                    id="description"
+                    rows="4"
+                    placeholder="Describe what this evidence demonstrates..."
+                ></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="primary-button">
+                    Upload Evidence
+                </button>
+            </div>
+
+        </form>
+
+        {% else %}
+
+        <div class="empty-state">
+            <h3>No Assessments Available</h3>
+            <p>Create an assessment before uploading evidence.</p>
+
+            <a href="/assessments/new" class="primary-button">
+                Create Assessment
+            </a>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- STORED EVIDENCE -->
+
+    <div class="panel assessment-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>Stored Evidence</h2>
+                <p>Manage your uploaded assessment evidence.</p>
+            </div>
+
+            <span class="count-badge">
+                {{ evidence|length }} FILES
+            </span>
+        </div>
+
+        {% if evidence %}
+
+        <div class="assessment-list">
+
+            {% for item in evidence %}
+
+            <div class="assessment-item">
+
+                <div class="assessment-info">
+
+                    <div class="assessment-icon">◈</div>
+
+                    <div>
+                        <h3>{{ item.original_name }}</h3>
+
+                        <p>Application: {{ item.app_name or 'Unknown' }}</p>
+
+                        <p>{{ item.description or 'No description provided.' }}</p>
+
+                        <small>Uploaded: {{ item.created_at }}</small>
+                    </div>
+
+                </div>
+
+                <a
+                    href="{{ url_for('download_evidence', evidence_id=item.id) }}"
+                    class="primary-button"
+                >
+                    Download
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <div class="empty-icon">◈</div>
+
+            <h3>No Evidence Uploaded</h3>
+
+            <p>Your uploaded evidence will appear here.</p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}
